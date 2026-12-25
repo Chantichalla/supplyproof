@@ -1,0 +1,8 @@
+{
+  "functions": { "api/index.mjs": { "includeFiles": "index.html", "maxDuration": 120 } },
+  "rewrites": [
+    { "source": "/", "destination": "/api/index" },
+    { "source": "/api/:action", "destination": "/api/index?action=:action" }
+  ]
+}
+

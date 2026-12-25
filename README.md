@@ -6,6 +6,8 @@ SupplyProof helps a shopkeeper compare a purchase order, delivery slip and invoi
 
 Repository: https://github.com/Chantichalla/supplyproof
 
+[Open the live comparison](https://supplyproof-mu.vercel.app)
+
 ## Sarvam products
 
 The app includes a local quantity and price calculator, a review screen and server-side Sarvam integrations. The table describes their intended roles. Live API calls and leaderboard credit are pending verification.
@@ -51,7 +53,7 @@ Copy `.env.example` to `.env` and set `SARVAM_API_KEY` for document, model and s
 
 Voice Agents requires a configured agent and separate credentials. The server can request a session at `/api/voice-agent`. A browser audio client is still needed. Cowork requires a configured connector pointing to the reachable `/api/mcp` endpoint. Its comparison tool accepts confirmed quantities in the same unit. Dubbing requires permission from the recording owner.
 
-The local calculator and MCP comparison have automated tests. The hosted demo, live product verification and video are pending.
+The local calculator and MCP comparison have automated tests. The hosted sample comparison has been verified. Live Sarvam product verification and a demo video are pending.
 
 ## Privacy
 

@@ -22,8 +22,9 @@ export async function handler(req, res) {
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
     return res.end(page);
   }
-  const action = req.url.split('/')[2];
-  if (req.method !== 'POST' || req.url !== '/api/' + action || !(Object.hasOwn(routes, action) || action === 'check')) return send(404, { error: 'Unknown route' });
+  const url = new URL(req.url, 'http://localhost');
+  const action = url.pathname === '/api/index' ? url.searchParams.get('action') : url.pathname.split('/')[2];
+  if (req.method !== 'POST' || !['/api/index', '/api/' + action].includes(url.pathname) || !(Object.hasOwn(routes, action) || action === 'check')) return send(404, { error: 'Unknown route' });
   if (!req.headers['content-type']?.startsWith('application/json')) return send(415, { error: 'Expected JSON' });
   try {
     let raw = '';
@@ -55,7 +56,8 @@ export async function handler(req, res) {
     send(400, { error: message });
   }
 }
-if (process.argv[1]?.endsWith('server.mjs')) {
+export default handler;
+if (!process.env.VERCEL && process.argv[1]?.endsWith('server.mjs')) {
   createServer(handler).listen(Number(process.env.PORT || 3000), '127.0.0.1');
 }
 

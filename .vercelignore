@@ -1,0 +1,12 @@
+*
+!api/
+!api/index.mjs
+!index.html
+!server.mjs
+!analysis.mjs
+!voice.mjs
+!agents.mjs
+!reconcile.mjs
+!package.json
+!vercel.json
+
