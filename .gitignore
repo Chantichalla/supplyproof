@@ -1,23 +1,36 @@
-*
-!.gitignore
-!README.md
-!src/
-!src/**
-!public/
-!public/**
-!package.json
-!package-lock.json
-!tsconfig.json
-!.env.example
+# Local research and planning documents
+ideas.md
+checkpoint.md
+harnesses.md
+mobile.md
+strategy.md
+tracks.md
+Sarvam-8-Projects.md
+Sarvam-Product-Report.html
+blueprint.png
+preview.png
+
+# Secrets and private inputs
 .env
 .env.*
 !.env.example
+*.pem
+*.key
+uploads/
+private-data/
+
+# Dependencies, builds and logs
 node_modules/
 dist/
+build/
+coverage/
 *.log
-*.md
-!README.md
-*.html
-*.png
-*.jpg
+__pycache__/
+*.pyc
+.venv/
 
+# Local editor and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
