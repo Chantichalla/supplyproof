@@ -27,7 +27,8 @@ export function handleMcp(message) {
   if (message.method === 'notifications/initialized') return null;
   if (message.method === 'initialize') {
     return reply({
-      protocolVersion: '2025-03-26',
+      protocolVersion: ['2025-03-26', '2025-06-18', '2025-11-25'].includes(message.params?.protocolVersion)
+        ? message.params.protocolVersion : '2025-03-26',
       capabilities: { tools: {} },
       serverInfo: { name: 'supplyproof', version: '1.0.0' }
     });
