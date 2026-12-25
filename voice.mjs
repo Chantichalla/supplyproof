@@ -59,7 +59,11 @@ export async function voice(action, body, key) {
   if (action === 'studio') {
     if (body.jobId) {
       if (!/^[a-zA-Z0-9_-]+$/.test(body.jobId)) throw new Error('Invalid job ID');
-      return request(`/dubbing/jobs/${body.jobId}/live-status`, key);
+      const status = await request(`/dubbing/jobs/${body.jobId}/live-status`, key);
+      if (status.data?.status !== 'completed') return { status: status.data?.status || 'pending' };
+      const exports = await request(`/dubbing/jobs/${body.jobId}/export-status`, key);
+      const audio = exports.data?.exports?.find(item => item.export_type === 'audio_vocals' && item.status === 'completed');
+      return audio ? { status: 'completed', audioUrl: audio.download_url } : { status: 'Preparing audio export' };
     }
     const file = audioFile(body);
     if (body.consent !== true) throw new Error('Permission to dub this recording is required');
@@ -68,6 +72,7 @@ export async function voice(action, body, key) {
       target_langs: [body.target || 'te-IN'],
       export_options: ['audio_vocals'],
       voice_cloning: false,
+      voice_id: 'shubh',
       num_speakers: 1,
       job_name: 'SupplyProof explanation',
     }));
