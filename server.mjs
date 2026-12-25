@@ -24,6 +24,10 @@ export async function handler(req, res) {
   }
   const url = new URL(req.url, 'http://localhost');
   const action = url.pathname === '/api/index' ? url.searchParams.get('action') : url.pathname.split('/')[2];
+  if (action === 'mcp' && req.method === 'GET') {
+    res.setHeader('Allow', 'POST');
+    return send(405, { error: 'This endpoint supports JSON-RPC over POST.' });
+  }
   if (req.method !== 'POST' || !['/api/index', '/api/' + action].includes(url.pathname) || !(Object.hasOwn(routes, action) || action === 'check')) return send(404, { error: 'Unknown route' });
   if (!req.headers['content-type']?.startsWith('application/json')) return send(415, { error: 'Expected JSON' });
   try {
