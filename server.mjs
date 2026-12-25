@@ -29,7 +29,7 @@ export async function handler(req, res) {
     res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8' });
     return res.end(readFileSync(new URL('./voice-bundle.js', import.meta.url)));
   }
-  if (req.method === 'GET' && (url.pathname === '/api/voice-proxy/orgs/supplyproof/workspaces/workspace/apps/assistant/url' || internalAction === 'voice-proxy')) {
+  if (req.method === 'GET' && (url.pathname === '/api/voice-session' || url.pathname.startsWith('/api/voice-proxy/') || url.searchParams.get('action') === 'voice-proxy')) {
     try {
       const { agents } = await import('./agents.mjs');
       return send(200, await agents('voice-agent'));
@@ -78,4 +78,3 @@ export default handler;
 if (!process.env.VERCEL && process.argv[1]?.endsWith('server.mjs')) {
   createServer(handler).listen(Number(process.env.PORT || 3000), '127.0.0.1');
 }
-

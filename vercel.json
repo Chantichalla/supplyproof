@@ -1,9 +1,73 @@
 {
-  "functions": { "api/index.mjs": { "includeFiles": ["index.html", "voice-bundle.js"], "maxDuration": 120 } },
+  "functions": {
+    "api/voice-session.mjs": {
+      "maxDuration": 30
+    },
+    "api/index.mjs": {
+      "maxDuration": 120,
+      "includeFiles": "{index.html,voice-bundle.js}"
+    }
+  },
   "rewrites": [
-    { "source": "/", "destination": "/api/index" },
-    { "source": "/api/voice-proxy/orgs/supplyproof/workspaces/workspace/apps/assistant/url", "destination": "/api/index?action=voice-proxy" },
-    { "source": "/api/:action", "destination": "/api/index?action=:action" }
+    {
+      "destination": "/api/index",
+      "source": "/"
+    },
+    {
+      "destination": "/api/voice-session",
+      "source": "/api/voice-proxy/orgs/supplyproof/workspaces/workspace/apps/assistant/url"
+    },
+    {
+      "destination": "/api/index?action=document",
+      "source": "/api/document"
+    },
+    {
+      "destination": "/api/index?action=vision",
+      "source": "/api/vision"
+    },
+    {
+      "destination": "/api/index?action=match",
+      "source": "/api/match"
+    },
+    {
+      "destination": "/api/index?action=prism",
+      "source": "/api/prism"
+    },
+    {
+      "destination": "/api/index?action=saaras",
+      "source": "/api/saaras"
+    },
+    {
+      "destination": "/api/index?action=dictate",
+      "source": "/api/dictate"
+    },
+    {
+      "destination": "/api/index?action=translate",
+      "source": "/api/translate"
+    },
+    {
+      "destination": "/api/index?action=bulbul",
+      "source": "/api/bulbul"
+    },
+    {
+      "destination": "/api/index?action=studio",
+      "source": "/api/studio"
+    },
+    {
+      "destination": "/api/index?action=voice-agent",
+      "source": "/api/voice-agent"
+    },
+    {
+      "destination": "/api/index?action=mcp",
+      "source": "/api/mcp"
+    },
+    {
+      "destination": "/api/index?action=check",
+      "source": "/api/check"
+    },
+    {
+      "destination": "/api/index?action=voice-client",
+      "source": "/api/voice-client"
+    }
   ]
 }
-

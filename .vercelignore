@@ -10,4 +10,4 @@
 !reconcile.mjs
 !package.json
 !vercel.json
-
+!api/voice-session.mjs
