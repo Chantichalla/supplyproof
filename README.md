@@ -8,7 +8,7 @@ Repository: https://github.com/Chantichalla/supplyproof
 
 ## Sarvam products
 
-The following integrations are planned. The repository currently contains the project specification and ignore rules. No API calls or leaderboard product credits have been verified yet.
+The app includes a local quantity and price calculator, a review screen and server-side Sarvam integrations. The table describes their intended roles. Live API calls and leaderboard credit are pending verification.
 
 | Product | Intended use |
 |---|---|
@@ -38,7 +38,20 @@ An order requests 12 boxes. The delivery slip records 11 and the invoice charges
 
 ## Build status
 
-Initial repository setup. The application, live deployment, demo and API integrations are pending. Product usage will be documented with actual request results as features are implemented.
+Run locally with Node.js 22 or later.
+
+```sh
+node --test
+node server.mjs
+```
+
+Open http://127.0.0.1:3000. The sample compares 12 billed boxes with 11 received at ₹250 each. For a matching delivery, enter 2 received and a conversion factor of 6.
+
+Copy `.env.example` to `.env` and set `SARVAM_API_KEY` for document, model and speech requests. Restart the server after changing configuration. The case activity list records successful requests and elapsed time. Review extracted text and confirm quantities manually before drafting a claim.
+
+Voice Agents requires a configured agent and separate credentials. The server can request a session at `/api/voice-agent`. A browser audio client is still needed. Cowork requires a configured connector pointing to the reachable `/api/mcp` endpoint. Its comparison tool accepts confirmed quantities in the same unit. Dubbing requires permission from the recording owner.
+
+The local calculator and MCP comparison have automated tests. The hosted demo, live product verification and video are pending.
 
 ## Privacy
 
@@ -49,3 +62,5 @@ Use synthetic documents in public demos. Keep API keys on the server in environm
 - [Sarvam API documentation](https://docs.sarvam.ai/)
 - [Document AI](https://docs.sarvam.ai/doc-ai/extract/overview)
 - [Hackathon rules](https://www.sarvam.ai/year-end-hackathon)
+
+

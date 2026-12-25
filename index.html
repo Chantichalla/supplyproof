@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SupplyProof</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f5ef;color:#183b36;font:16px/1.5 system-ui}main{max-width:1050px;margin:auto;padding:30px 5vw}h1{font: bold 42px Georgia;margin:0}h2{font-size:21px}section{background:white;padding:22px;border:1px solid #d8dfd8;border-radius:14px;margin:18px 0}label{display:block;font-size:14px;font-weight:600}input,textarea,select,button{font:inherit;padding:10px;border:1px solid #afc2bb;border-radius:7px;max-width:100%}input,textarea,select{width:100%}button{background:#175b4e;color:white;cursor:pointer;margin:5px 3px 5px 0}button:disabled{opacity:.5}textarea{min-height:110px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:12px}.result{background:#e1eee5;padding:16px;margin:14px 0;white-space:pre-wrap}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}small{color:#48665e}#status{color:#994821}input[type=checkbox]{width:auto}button.secondary{background:#e1eee5;color:#174f43}
+</style>
+<main>
+<h1>SupplyProof</h1>
+<p>Compare a supplier invoice with the delivery. Review the evidence before sending a claim.</p>
+<section>
+<h2>1. Check the quantities</h2>
+<form id="check">
+<div class="grid">
+<label>Item<input id="item" value="Tea boxes" required></label>
+<label>Ordered<input name="ordered" type="number" min="0" value="12" required></label>
+<label>Received<input name="received" type="number" min="0" value="11" required></label>
+<label>Billed<input name="billed" type="number" min="0" value="12" required></label>
+<label>Price per billed unit (₹)<input name="price" type="number" min="0" step=".01" value="250" required></label>
+<label>Billed units per received unit<input name="factor" type="number" min="1" value="1" required></label>
+</div>
+<p><small>Sample case. Confirm the units before comparing. For two cartons of six boxes, enter 2 received and a factor of 6.</small></p>
+<button>Compare</button>
+</form>
+<div id="result" class="result" aria-live="polite"></div>
+</section>
+<section>
+<h2>2. Add evidence</h2>
+<label>Invoice, order or delivery slip<input type="file" id="file" accept="application/pdf,image/jpeg,image/png"></label>
+<button data-action="document">Read document</button><button data-action="vision">Read photo</button>
+<label>Evidence and corrections<textarea id="evidence" placeholder="Paste the relevant lines or add a document above."></textarea></label>
+<button data-action="match">Draft a claim</button><button data-action="prism">Classify discrepancy</button>
+<label>Review and edit your draft<textarea id="draft"></textarea></label>
+</section>
+<section>
+<h2>3. Speak or translate</h2>
+<div class="grid"><label>Recording language<select id="source"></select></label><label>Output language<select id="target"></select></label></div>
+<label>Audio recording<input type="file" id="audio" accept="audio/*"></label>
+<button data-action="saaras">Transcribe correction</button><button data-action="dictate">Clean up note</button>
+<button data-action="translate">Translate draft</button><button data-action="bulbul">Listen to draft</button>
+<audio id="player" controls hidden></audio>
+<label><input type="checkbox" id="consent"> I have permission to dub this recording.</label>
+<button data-action="studio">Dub recording</button><button data-action="studio-status">Check dubbing status</button>
+</section>
+<section><h2>Case activity</h2><p id="status" role="status"></p><pre id="output"></pre><ol id="history"></ol></section>
+</main>
+<script type="module">
+const get = id => document.getElementById(id);
+const languages = {en:'English',te:'Telugu',hi:'Hindi',ta:'Tamil',kn:'Kannada',ml:'Malayalam',bn:'Bengali',mr:'Marathi',gu:'Gujarati',pa:'Punjabi',or:'Odia'};
+for (const id of ['source','target']) {
+ for (const [code,name] of Object.entries(languages)) get(id).add(new Option(name,code+'-IN'));
+}
+get('target').value='te-IN';
+let jobId, comparison='';
+async function request(action,body) {
+ const response=await fetch('/api/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+ const data=await response.json();
+ if(!response.ok) throw Error(data.error);
+ if(action==='check') return data;
+ const row=document.createElement('li');
+ row.textContent=action+' · '+data.elapsedMs+' ms';
+ get('history').prepend(row);
+ return data.result;
+}
+get('check').onsubmit=async event=>{
+ event.preventDefault();
+ try {
+ const values=Object.fromEntries(new FormData(event.target));
+ const result=await request('check',values);
+ const money=new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR'}).format(Math.abs(result.amount)/100);
+ comparison=get('item').value+' — ordered '+values.ordered+', received '+result.delivered+' in billing units, billed '+values.billed+'. '+(result.difference>0?result.difference+' extra billed units ('+money+').':result.difference<0?Math.abs(result.difference)+' units delivered above billed quantity.':'Billed quantity matches delivery.');
+ get('result').textContent=comparison;
+ }catch(error){get('result').textContent=error.message}
+};
+get('check').oninput=()=>{comparison='';get('result').textContent='Compare again to update the result.'};
+get('check').requestSubmit();
+async function attachment(id) {
+ const file=get(id).files[0];
+ if(!file||file.size>8000000) throw Error('Choose a file up to 8 MB.');
+ const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(file)});
+ return {file:data.split(',')[1],mime:file.type};
+}
+for(const button of document.querySelectorAll('[data-action]')) button.onclick=async()=>{
+ let action=button.dataset.action;
+ button.disabled=true;get('status').textContent='Working…';get('output').textContent='';
+ try {
+ const body={text:comparison+'
+'+get('evidence').value,language:get('source').value,target:get('target').value};
+ if(['document','vision'].includes(action)) Object.assign(body,await attachment('file'));
+ if(['saaras','dictate','studio'].includes(action)){
+ const file=await attachment('audio');Object.assign(body,{audio:file.file,mime:file.mime,consent:get('consent').checked});
+ }
+ if(action==='studio-status'){if(!jobId)throw Error('Start a dubbing job first.');action='studio';body.jobId=jobId}
+ if(['translate','bulbul'].includes(action))body.text=get('draft').value;
+ const result=await request(action,body);
+ const text=result.text||result.transcript||result.translated_text;
+ if(['document','vision','saaras','dictate'].includes(action)&&text)get('evidence').value+='
+'+text;
+ if(['match','translate'].includes(action)&&text)get('draft').value=text;
+ if(action==='translate')get('source').value=body.target;
+ if(result.audios?.[0]){get('player').src='data:audio/wav;base64,'+result.audios[0];get('player').hidden=false}
+ if(result.job_id)jobId=result.job_id;
+ get('output').textContent=result.audios?'Audio ready':text||JSON.stringify(result,null,2);
+ get('status').textContent='Completed '+action;
+ }catch(error){get('status').textContent=error.message}finally{button.disabled=false}
+};
+</script>
+</html>
+

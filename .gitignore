@@ -9,6 +9,8 @@ Sarvam-8-Projects.md
 Sarvam-Product-Report.html
 blueprint.png
 preview.png
+supplyproof-checkpoint-sketch.png
+.vercel/
 
 # Secrets and private inputs
 .env
@@ -34,3 +36,5 @@ __pycache__/
 .idea/
 .DS_Store
 Thumbs.db
+
+
