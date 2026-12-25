@@ -1,7 +1,8 @@
 {
-  "functions": { "api/index.mjs": { "includeFiles": "index.html", "maxDuration": 120 } },
+  "functions": { "api/index.mjs": { "includeFiles": ["index.html", "voice-bundle.js"], "maxDuration": 120 } },
   "rewrites": [
     { "source": "/", "destination": "/api/index" },
+    { "source": "/api/voice-proxy/orgs/supplyproof/workspaces/workspace/apps/assistant/url", "destination": "/api/index?action=voice-proxy" },
     { "source": "/api/:action", "destination": "/api/index?action=:action" }
   ]
 }

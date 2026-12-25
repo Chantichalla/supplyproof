@@ -43,6 +43,12 @@
 <label><input type="checkbox" id="consent"> I have permission to dub this recording.</label>
 <button data-action="studio">Dub recording</button><button data-action="studio-status">Check dubbing status</button>
 </section>
+<section>
+<h2>4. Discuss a discrepancy</h2>
+<p>Start a voice session to review quantities with the SupplyProof assistant.</p>
+<button id="start-call">Start voice session</button><button id="stop-call" disabled>End session</button>
+<p id="call-status" role="status"></p><pre id="call-transcript"></pre>
+</section>
 <section><h2>Case activity</h2><p id="status" role="status"></p><pre id="output"></pre><ol id="history"></ol></section>
 </main>
 <script type="module">
@@ -106,5 +112,6 @@ for(const button of document.querySelectorAll('[data-action]')) button.onclick=a
  }catch(error){get('status').textContent=error.message}finally{button.disabled=false}
 };
 </script>
+<script type="module" src="/api/voice-client"></script>
 </html>
 

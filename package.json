@@ -2,7 +2,16 @@
   "name": "supplyproof",
   "private": true,
   "type": "module",
-  "scripts": { "start": "node server.mjs", "test": "node --test" },
-  "engines": { "node": ">=22" }
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@sarvam/voice-agents-sdk": "^0.0.42",
+    "esbuild": "^0.28.2"
+  }
 }
 

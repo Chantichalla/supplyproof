@@ -1,5 +1,6 @@
 import { createServer } from 'node:http';
 import { readFileSync, existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { reconcile } from './reconcile.mjs';
 
 if (existsSync('.env')) process.loadEnvFile('.env');
@@ -23,6 +24,19 @@ export async function handler(req, res) {
     return res.end(page);
   }
   const url = new URL(req.url, 'http://localhost');
+  const internalAction = url.pathname === '/api/index' ? url.searchParams.get('action') : null;
+  if (req.method === 'GET' && (url.pathname === '/api/voice-client' || internalAction === 'voice-client')) {
+    res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8' });
+    return res.end(readFileSync(new URL('./voice-bundle.js', import.meta.url)));
+  }
+  if (req.method === 'GET' && (url.pathname === '/api/voice-proxy/orgs/supplyproof/workspaces/workspace/apps/assistant/url' || internalAction === 'voice-proxy')) {
+    try {
+      const { agents } = await import('./agents.mjs');
+      return send(200, await agents('voice-agent'));
+    } catch {
+      return send(503, { error: 'Voice session unavailable' });
+    }
+  }
   const action = url.pathname === '/api/index' ? url.searchParams.get('action') : url.pathname.split('/')[2];
   if (action === 'mcp' && req.method === 'GET') {
     res.setHeader('Allow', 'POST');

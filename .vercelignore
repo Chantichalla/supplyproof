@@ -5,6 +5,7 @@
 !server.mjs
 !analysis.mjs
 !voice.mjs
+!voice-bundle.js
 !agents.mjs
 !reconcile.mjs
 !package.json
